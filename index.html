@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Код парадной</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo">Код парадной</a>
+      <nav class="header-nav" aria-label="Навигация">
+        <a href="#map-section">Карта и добавление</a>
+        <a href="#appeal-section">Генератор обращений</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ЭКРАН 1: Форма добавления артефакта + Интерактивная карта -->
+    <section id="map-section" class="hero-section">
+      <div class="container hero-grid">
+        <!-- Левая колонка: синяя карточка добавления -->
+        <aside class="artifact-card" aria-label="Форма добавления артефакта">
+          <h1 class="artifact-title">Добавьте артефакт истории</h1>
+          <p class="artifact-subtitle">
+            Зафиксируйте подлинную дверь, витраж или декор до начала капремонта
+          </p>
+
+          <form id="artifact-form" class="artifact-form" novalidate>
+            <div class="field-group">
+              <label for="artifact-address" class="sr-only">Адрес</label>
+              <input
+                type="text"
+                id="artifact-address"
+                name="address"
+                class="pill-input"
+                placeholder="Адрес (например, ул. Рубинштейна, 18)"
+                required
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="artifact-type" class="sr-only">Тип объекта</label>
+              <select id="artifact-type" name="type" class="pill-select" required>
+                <option value="" disabled selected>Тип объекта</option>
+                <option value="Витраж">Витраж</option>
+                <option value="Историческая дверь">Историческая дверь</option>
+                <option value="Метлахская плитка">Метлахская плитка</option>
+                <option value="Ковка и ограждения">Ковка и ограждения</option>
+                <option value="Печь / камин">Печь / камин</option>
+                <option value="Оконные рамы и декор">Оконные рамы и декор</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="artifact-photos" class="upload-box" id="upload-box">
+                <span class="upload-title">От 2 фотографий</span>
+                <span class="upload-hint" id="upload-hint">Нажмите, чтобы выбрать файлы (JPG, PNG)</span>
+                <input
+                  type="file"
+                  id="artifact-photos"
+                  name="photos"
+                  accept="image/*"
+                  multiple
+                  hidden
+                >
+              </label>
+              <div id="photo-preview" class="photo-preview" aria-live="polite"></div>
+            </div>
+
+            <button type="submit" class="submit-btn">Отправить</button>
+            <p class="form-note">Демо-режим: данные никуда не передаются</p>
+          </form>
+        </aside>
+
+        <!-- Правая колонка: карта с фильтром по цвету -->
+        <div class="map-wrapper">
+          <div class="map-filter-bar" role="group" aria-label="Фильтр зданий по статусу">
+            <button type="button" class="filter-btn active" data-filter="all">
+              Все <span class="filter-count" id="count-all">15</span>
+            </button>
+            <button type="button" class="filter-btn filter-red" data-filter="red">
+              <span class="dot dot-red"></span>Под угрозой <span class="filter-count" id="count-red">5</span>
+            </button>
+            <button type="button" class="filter-btn filter-yellow" data-filter="yellow">
+              <span class="dot dot-yellow"></span>Нужна расчистка <span class="filter-count" id="count-yellow">5</span>
+            </button>
+            <button type="button" class="filter-btn filter-green" data-filter="green">
+              <span class="dot dot-green"></span>В сохранности <span class="filter-count" id="count-green">5</span>
+            </button>
+          </div>
+
+          <div id="map" class="map-canvas" aria-label="Карта исторических деталей Санкт-Петербурга"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: Генератор обращения в ЖКС / ФКР / КГИОП -->
+    <section id="appeal-section" class="appeal-section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Генератор обращения в ЖКС, ФКР и КГИОП</h2>
+          <p>
+            Выберите дом на карте выше или введите адрес вручную — сайт автоматически подставит данные в официальный шаблон заявления о сохранении исторической детали.
+          </p>
+        </div>
+
+        <div class="appeal-grid">
+          <form id="appeal-form" class="appeal-controls" novalidate>
+            <div class="control-row">
+              <label for="appeal-house-select">Выбрать дом из реестра</label>
+              <select id="appeal-house-select" class="std-input">
+                <option value="">— Выберите из 15 объектов или введите ниже —</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="appeal-address">Адрес дома</label>
+              <input
+                type="text"
+                id="appeal-address"
+                class="std-input"
+                value="ул. Рубинштейна, 18"
+                placeholder="Например, ул. Марата, 42"
+              >
+            </div>
+
+            <div class="control-row">
+              <label for="appeal-type">Тип исторической детали</label>
+              <select id="appeal-type" class="std-input">
+                <option value="Витраж">Витраж</option>
+                <option value="Историческая дверь">Историческая дверь</option>
+                <option value="Метлахская плитка">Метлахская плитка</option>
+                <option value="Ковка и ограждения">Ковка и ограждения</option>
+                <option value="Печь / камин">Печь / камин</option>
+                <option value="Оконные рамы и декор">Оконные рамы и декор</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="appeal-recipient">Адресат обращения</label>
+              <select id="appeal-recipient" class="std-input">
+                <option value="ФКР">НО «Фонд — региональный оператор капитального ремонта общего имущества в многоквартирных домах» (ФКР СПб)</option>
+                <option value="ЖКС">Руководителю Жилкомсервиса (ЖКС) по месту расположения дома</option>
+                <option value="КГИОП">Комитет по государственному контролю, использованию и охране памятников истории и культуры (КГИОП)</option>
+              </select>
+            </div>
+
+            <div class="control-row-2">
+              <div class="control-row">
+                <label for="appeal-name">ФИО заявителя (необязательно)</label>
+                <input type="text" id="appeal-name" class="std-input" placeholder="Иванов Иван Иванович">
+              </div>
+              <div class="control-row">
+                <label for="appeal-email">E-mail для ответа (необязательно)</label>
+                <input type="email" id="appeal-email" class="std-input" placeholder="example@mail.ru">
+              </div>
+            </div>
+
+            <div class="appeal-actions">
+              <button type="button" id="copy-appeal-btn" class="btn-primary">Скопировать текст</button>
+              <button type="button" id="download-appeal-btn" class="btn-secondary">Скачать .txt</button>
+              <button type="submit" class="btn-outline">Отправить (демо)</button>
+            </div>
+          </form>
+
+          <div class="appeal-preview-wrap">
+            <div class="preview-header">
+              <span>Предпросмотр заявления</span>
+              <span class="preview-badge">Обновляется автоматически</span>
+            </div>
+            <pre id="appeal-preview" class="appeal-preview"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>«Код парадной» — учебный прототип (ГУАП 2026)</span>
+      <span></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
